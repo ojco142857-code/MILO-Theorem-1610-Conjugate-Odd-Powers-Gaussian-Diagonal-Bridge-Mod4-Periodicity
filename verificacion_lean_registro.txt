@@ -1,0 +1,12 @@
+﻿FECHA_LOCAL_HONDA: 2026-12-28 19:11:06
+TOOLCHAIN: leanprover/lean4:v4.36.0
+LEAN_ACTIVOS: 0
+EXIT_CODE_1: 0
+'MILO.Mixto8175.giro' depends on axioms: [propext, Quot.sound]
+EXIT_CODE_2: 0
+'MILO.Mixto8175.giro' depends on axioms: [propext, Quot.sound]
+'MILO.Mixto8175.motor1_puente_diagonal_1610' depends on axioms: [propext, Quot.sound]
+'MILO.Mixto8175.motor2_periodicidad_signos_mod4_1610' depends on axioms: [propext, Quot.sound]
+'MILO.Mixto8175.motor3_contraste_exponentes_pares_1610' depends on axioms: [propext, Quot.sound]
+'MILO.Mixto8175.motor4_unicidad_norma_y_testigos_1610' depends on axioms: [propext, Quot.sound]
+'MILO.Mixto8175.teorema_1610_maestro_giro' depends on axioms: [propext, Quot.sound]

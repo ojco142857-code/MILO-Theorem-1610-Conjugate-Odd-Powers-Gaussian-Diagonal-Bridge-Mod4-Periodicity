@@ -1,0 +1,228 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Demostración completa del Teorema \#1610 de MILO (\texttt{MILO.Mixto8175.giro})}\\[0.4em]
+\large Potencias impares conjugadas de $1 \pm i$, puente diagonal en $\mathbb{Z}[i]$, periodicidad módulo 4 y contraste par}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, constructiva y autocontenida del \textbf{Teorema \#1610} del Índice Maestro de MILO (\path{MILO.Mixto8175.giro}), procedente de \path{FORMAL_N3/EnlaceMixto_8_175.lean} (Sección~8.175, líneas~175--188), junto con sus cuatro motores estructurales y su Teorema Maestro verificados en Lean~4.36.0 + Mathlib (sin \texttt{Classical.choice}) y contrastados en aritmética exacta con SymPy.
+
+En el problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve cuadrados distintos y primitivos con las ocho sumas mágicas iguales), los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados en MILO. En el nivel $N_3$ ($\omega(E) = 3$), la Sección~8.175 realiza el enlace geométrico desde el segundo eje en el régimen mixto sobre el anillo de enteros gaussianos $\mathrm{Par} := \mathrm{QuadraticAlgebra}\,\mathbb{Z}\,(-1)\,0 \cong \mathbb{Z}[i]$, cuya ley de multiplicación es
+\[
+\langle a, b \rangle \cdot \langle u, v \rangle = \langle a u - b v,\; a v + b u \rangle.
+\]
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1610 y sus motores.}
+\begin{enumerate}
+\item \textbf{Teorema \#1610 (\texttt{giro}):} Para todo $j \in \mathbb{N}$ existen $c, d \in \mathbb{Z}$ con $|c| = 2^j$, $|d| = 2^j$, $\langle 1, 1 \rangle^{2j+1} = \langle c, d \rangle$ y $\langle 1, -1 \rangle^{2j+1} = \langle c, -d \rangle$.
+\item \textbf{Motor~1 (\texttt{motor1\_puente\_diagonal\_1610}):} Para todo $z \in \mathrm{Par}$ y $j \in \mathbb{N}$, existe $w \in \mathrm{Par}$ con $w_{\mathrm{re}} = z_{\mathrm{re}} \pm z_{\mathrm{im}}$, $N(w) = 2 N(z)$ y $|\operatorname{Re}(w^{2j+1})| = 2^j(|\operatorname{Re}(z^{2j+1})| + |\operatorname{Im}(z^{2j+1})|)$.
+\item \textbf{Motor~2 (\texttt{motor2\_periodicidad\_signos\_mod4\_1610}):} Fórmulas cerradas exactas de $\langle 1, 1 \rangle^{2j+1}$ en las cuatro clases $j = 4k, 4k+1, 4k+2, 4k+3$.
+\item \textbf{Motor~3 (\texttt{motor3\_contraste\_exponentes\_pares\_1610}):} Contraste exacto en exponentes pares: $\langle 1, 1 \rangle^{4k} = \langle (-4)^k, 0 \rangle$ y $\langle 1, 1 \rangle^{4k+2} = \langle 0, 2(-4)^k \rangle$.
+\item \textbf{Motor~4 (\texttt{motor4\_unicidad\_norma\_y\_testigos\_1610}):} Unicidad del par $(c, d)$, identidad de norma $c^2 + d^2 = 2^{2j+1}$ y testigos exactos para $j = 0, 1, 2, 3, 4$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#1610 y sus motores cierran incondicionalmente el mecanismo de giro gaussiano por $1 \pm i$ en potencias impares y su puente \path{diagonal}. No constituyen por sí solos el cierre completo de la Sección~8.175, ni del nivel $N_3$ global, ni del problema $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Paso 1: Demostración inductiva del Teorema \#1610 (\texttt{giro})}
+
+Procedemos por inducción matemática sobre $j \in \mathbb{N}$:
+\begin{itemize}
+\item \textbf{Caso base $j = 0$:} Aquí $2 \cdot 0 + 1 = 1$. Elegimos $c = 1$ y $d = 1$. Inmediatamente $|1| = 1 = 2^0$, $\langle 1, 1 \rangle^1 = \langle 1, 1 \rangle$ y $\langle 1, -1 \rangle^1 = \langle 1, -1 \rangle$.
+\item \textbf{Paso inductivo $j \mapsto j + 1$:} Supongamos que existen $c, d \in \mathbb{Z}$ con $|c| = 2^j$, $|d| = 2^j$, $\langle 1, 1 \rangle^{2j+1} = \langle c, d \rangle$ y $\langle 1, -1 \rangle^{2j+1} = \langle c, -d \rangle$. Calculamos los cuadrados:
+\[
+\langle 1, 1 \rangle^2 = \langle 1 \cdot 1 - 1 \cdot 1,\; 1 \cdot 1 + 1 \cdot 1 \rangle = \langle 0, 2 \rangle, \qquad
+\langle 1, -1 \rangle^2 = \langle 1 \cdot 1 - (-1)(-1),\; -1 - 1 \rangle = \langle 0, -2 \rangle.
+\]
+Como $2(j + 1) + 1 = (2j + 1) + 2$, multiplicamos ambos lados por $\langle 1, \pm 1 \rangle^2$:
+\begin{align*}
+\langle 1, 1 \rangle^{2(j+1)+1} &= \langle c, d \rangle \cdot \langle 0, 2 \rangle = \langle c \cdot 0 - d \cdot 2,\; c \cdot 2 + d \cdot 0 \rangle = \langle -2d,\; 2c \rangle,\\
+\langle 1, -1 \rangle^{2(j+1)+1} &= \langle c, -d \rangle \cdot \langle 0, -2 \rangle = \langle c \cdot 0 - (-d)(-2),\; c(-2) + (-d) \cdot 0 \rangle = \langle -2d,\; -2c \rangle.
+\end{align*}
+Poniendo $c' = -2d$ y $d' = 2c$, verificamos las magnitudes:
+\[
+|c'| = |-2d| = 2 \cdot |d| = 2 \cdot 2^j = 2^{j+1}, \qquad
+|d'| = |2c| = 2 \cdot |c| = 2 \cdot 2^j = 2^{j+1},
+\]
+y la conjugación exacta $\langle c', -d' \rangle = \langle -2d, -2c \rangle$. Queda demostrado el Teorema~\#1610. $\square$
+\end{itemize}
+
+\section{Paso 2: Puente geométrico \texttt{diagonal} (Motor 1)}
+
+\noindent\textbf{Lema 2.1 (Identidad triangular entera).}
+Para cualesquiera $u, v \in \mathbb{Z}$, se cumple $|u + v| = |u| + |v|$ o $|u - v| = |u| + |v|$.
+
+\noindent\emph{Demostración.}
+Si $u$ y $v$ tienen el mismo signo (o alguno es cero), $|u + v| = |u| + |v|$; si tienen signos opuestos, $u$ y $-v$ tienen el mismo signo, luego $|u - v| = |u| + |v|$. $\square$
+
+\medskip
+\noindent\textbf{Demostración del Motor~1 (\texttt{motor1\_puente\_diagonal\_1610}).}
+Dados $z \in \mathrm{Par}$ y $j \in \mathbb{N}$, el Paso~1 entrega $c, d \in \mathbb{Z}$ con $|c| = |d| = 2^j$, $\langle 1, 1 \rangle^{2j+1} = \langle c, d \rangle$ y $\langle 1, -1 \rangle^{2j+1} = \langle c, -d \rangle$. Sean $x = \operatorname{Re}(z^{2j+1})$ e $y = \operatorname{Im}(z^{2j+1})$. Aplicando el Lema~2.1 a $u = c x$ y $v = d y$:
+\[
+|c x + d y| = 2^j(|x| + |y|) \qquad\text{o}\qquad |c x - d y| = 2^j(|x| + |y|).
+\]
+Además, la identidad del paralelogramo en $\mathbb{Z}$ garantiza para todo $a, b \in \mathbb{Z}$:
+\[
+|a - b|^2 + |a + b|^2 = (a - b)^2 + (a + b)^2 = 2(a^2 + b^2) = 2(|a|^2 + |b|^2).
+\]
+Distinguimos los dos casos:
+\begin{itemize}
+\item Si $|c x + d y| = 2^j(|x| + |y|)$, elegimos $w = \langle 1, -1 \rangle \cdot z = \langle z_{\mathrm{re}} + z_{\mathrm{im}},\; -(z_{\mathrm{re}} - z_{\mathrm{im}}) \rangle$. Entonces $w^{2j+1} = \langle 1, -1 \rangle^{2j+1} z^{2j+1} = \langle c, -d \rangle \langle x, y \rangle$, cuya parte real es $c x - (-d) y = c x + d y$, de valor absoluto $2^j(|x| + |y|)$, y su norma es $|z_{\mathrm{re}} + z_{\mathrm{im}}|^2 + |z_{\mathrm{re}} - z_{\mathrm{im}}|^2 = 2(|z_{\mathrm{re}}|^2 + |z_{\mathrm{im}}|^2)$.
+\item Si $|c x - d y| = 2^j(|x| + |y|)$, elegimos $w = \langle 1, 1 \rangle \cdot z = \langle z_{\mathrm{re}} - z_{\mathrm{im}},\; z_{\mathrm{re}} + z_{\mathrm{im}} \rangle$. Entonces $w^{2j+1} = \langle c, d \rangle \langle x, y \rangle$ tiene parte real $c x - d y$, de valor absoluto $2^j(|x| + |y|)$, y la misma norma $2(|z_{\mathrm{re}}|^2 + |z_{\mathrm{im}}|^2)$. $\square$
+\end{itemize}
+
+\medskip
+\noindent\textbf{Ejemplo aritmético explícito del puente \texttt{diagonal} en un caso degenerado ($|\operatorname{Re}(z)| = 1$).}
+Considérese la base gaussiana $z = 1 + 4i$ (de norma prima $N(z) = 1^2 + 4^2 = 17 \equiv 1 \pmod 4$ y parte real $|\operatorname{Re}(z)| = 1$, exactamente el caso degenerado que motiva el giro en la Sección~8.175) con exponente impar $2j + 1 = 3$ ($j = 1$):
+\begin{align*}
+z^3 &= (1 + 4i)^3 = (1 - 48) + (12 - 64) i = -47 - 52 i, \qquad |x| + |y| = 47 + 52 = 99,\\
+w_+ &= (1 + i)(1 + 4i) = -3 + 5i, \qquad w_- = (1 - i)(1 + 4i) = 5 + 3i, \qquad N(w_\pm) = 34 = 2 \cdot 17.
+\end{align*}
+Como $(1 + i)^3 = \langle -2, 2 \rangle$ ($c = -2$, $d = 2$), evaluando los dos giros obtenemos:
+\begin{align*}
+w_+^3 &= (-3 + 5i)^3 = 198 + 10i, \qquad |\operatorname{Re}(w_+^3)| = 198 = 2^1 (47 + 52) = 2^1 (|x| + |y|),\\
+w_-^3 &= (5 + 3i)^3 = -10 + 198i, \qquad |\operatorname{Re}(w_-^3)| = 10 = 2^1 |47 - 52|.
+\end{align*}
+Así, la orientación $w_+ = (1 + i) z$ recupera exactamente el escalado $2^1(|x| + |y|) = 198$ con parte real base $|w_{+,\mathrm{re}}| = 3 > 1$ impar, desbloqueando el descenso de la Sección~8.175.
+
+\section{Paso 3: Ley cerrada módulo 4 (Motor 2) y contraste con exponentes pares (Motor 3)}
+
+\noindent\textbf{Lema 3.1 (Potencias múltiplos de $4$ y de $8$).}
+Para todo $k \in \mathbb{N}$:
+\[
+\langle 1, 1 \rangle^{4k} = \langle (-4)^k,\; 0 \rangle, \qquad
+\langle 1, 1 \rangle^{8k} = \langle 2^{4k},\; 0 \rangle.
+\]
+
+\noindent\emph{Demostración.}
+Como $\langle 1, 1 \rangle^4 = (\langle 1, 1 \rangle^2)^2 = \langle 0, 2 \rangle^2 = \langle -4, 0 \rangle$, una inducción inmediata en $k$ da $\langle 1, 1 \rangle^{4k} = \langle (-4)^k, 0 \rangle$. Evaluando en $2k$ y usando $(-4)^{2k} = ((-4)^2)^k = (2^4)^k = 2^{4k}$ se obtiene $\langle 1, 1 \rangle^{8k} = \langle 2^{4k}, 0 \rangle$. $\square$
+
+\medskip
+\noindent\textbf{Demostración del Motor~2 (Periodicidad de signos módulo $4$).}
+Multiplicando $\langle 1, 1 \rangle^{8k} = \langle 2^{4k}, 0 \rangle$ por los cuatro representantes base $\langle 1, 1 \rangle^1 = \langle 1, 1 \rangle$, $\langle 1, 1 \rangle^3 = \langle -2, 2 \rangle$, $\langle 1, 1 \rangle^5 = \langle -4, -4 \rangle$ y $\langle 1, 1 \rangle^7 = \langle 8, -8 \rangle$, obtenemos las cuatro fórmulas cerradas exactas:
+\begin{align*}
+\langle 1, 1 \rangle^{8k+1} &= \langle 2^{4k},\; 2^{4k} \rangle,\\
+\langle 1, 1 \rangle^{8k+3} &= \langle -2 \cdot 2^{4k},\; 2 \cdot 2^{4k} \rangle = \langle -2^{4k+1},\; 2^{4k+1} \rangle,\\
+\langle 1, 1 \rangle^{8k+5} &= \langle -4 \cdot 2^{4k},\; -4 \cdot 2^{4k} \rangle = \langle -2^{4k+2},\; -2^{4k+2} \rangle,\\
+\langle 1, 1 \rangle^{8k+7} &= \langle 8 \cdot 2^{4k},\; -8 \cdot 2^{4k} \rangle = \langle 2^{4k+3},\; -2^{4k+3} \rangle. \qquad \square
+\end{align*}
+
+\noindent\textbf{Demostración del Motor~3 (Contraste con exponentes pares).}
+La clase $4k$ ya quedó probada en el Lema~3.1 ($\langle (-4)^k, 0 \rangle$, parte imaginaria nula). Para la clase $4k + 2$, multiplicamos por $\langle 1, 1 \rangle^2 = \langle 0, 2 \rangle$:
+\[
+\langle 1, 1 \rangle^{4k+2} = \langle (-4)^k, 0 \rangle \cdot \langle 0, 2 \rangle = \langle 0,\; 2(-4)^k \rangle,
+\]
+cuya parte real es idénticamente cero. En la Tabla~1 se contrasta el patrón alternante entre exponentes pares e impares para $0 \le m \le 9$.
+
+\begin{center}
+\tablacaption{Tabla 1: Contraste completo de $(1 + i)^m$ para $0 \le m \le 9$ (exponentes pares vs.\ impares).}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{r l r r r l}
+\hline
+$m$ & Paridad & $\operatorname{Re}((1+i)^m)$ & $\operatorname{Im}((1+i)^m)$ & Norma $2^m$ & Comportamiento geométrico \\
+\hline
+0 & Par ($4 \cdot 0$)     & $1$   & $0$   & $1$   & Eje real puro \\
+1 & Impar ($j = 0$)       & $1$   & $1$   & $2$   & Diagonal cuadrante I ($+,+$) \\
+2 & Par ($4 \cdot 0 + 2$) & $0$   & $2$   & $4$   & Eje imaginario puro \\
+3 & Impar ($j = 1$)       & $-2$  & $2$   & $8$   & Diagonal cuadrante II ($-,+$) \\
+4 & Par ($4 \cdot 1$)     & $-4$  & $0$   & $16$  & Eje real puro \\
+5 & Impar ($j = 2$)       & $-4$  & $-4$  & $32$  & Diagonal cuadrante III ($-,-$) \\
+6 & Par ($4 \cdot 1 + 2$) & $0$   & $-8$  & $64$  & Eje imaginario puro \\
+7 & Impar ($j = 3$)       & $8$   & $-8$  & $128$ & Diagonal cuadrante IV ($+,-$) \\
+8 & Par ($4 \cdot 2$)     & $16$  & $0$   & $256$ & Eje real positivo (periodo) \\
+9 & Impar ($j = 4$)       & $16$  & $16$  & $512$ & Retorno al cuadrante I ($+,+$) \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Paso 4: Unicidad, norma exacta (Motor 4) y correspondencia en Lean 4.36.0}
+
+Para el Motor~4 (\path{motor4_unicidad_norma_y_testigos_1610}):
+\begin{itemize}
+\item \textbf{Unicidad:} Si $\langle 1, 1 \rangle^{2j+1} = \langle c_1, d_1 \rangle$ y $\langle 1, 1 \rangle^{2j+1} = \langle c_2, d_2 \rangle$, por transitividad $\langle c_1, d_1 \rangle = \langle c_2, d_2 \rangle$ y proyectando sobre \path{re} e \path{im} resulta $c_1 = c_2$ y $d_1 = d_2$.
+\item \textbf{Norma exacta:} De $|c| = |d| = 2^j$ se sigue $c^2 = |c|^2 = (2^j)^2 = 2^{2j}$ y $d^2 = 2^{2j}$, luego $c^2 + d^2 = 2 \cdot 2^{2j} = 2^{2j+1}$.
+\item \textbf{Testigos $j = 0, 1, 2, 3, 4$:} Se obtienen instantáneamente evaluando el Motor~2 en $k = 0$ y $k = 1$.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 2: Recurrencia exacta $(c_{j+1}, d_{j+1}) = (-2 d_j, 2 c_j)$ y conjugación de $(1 \pm i)^{2j+1}$ para $0 \le j \le 7$.}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{r r r r r r r}
+\hline
+$j$ & $2j+1$ & $c_j$ & $d_j$ & $(1-i)^{2j+1} = (c_j, -d_j)$ & $|c_j| = |d_j|$ & $c_j^2 + d_j^2 = 2^{2j+1}$ \\
+\hline
+0 & 1  & $1$    & $1$    & $(1, -1)$     & $1$   & $2$ \\
+1 & 3  & $-2$   & $2$    & $(-2, -2)$    & $2$   & $8$ \\
+2 & 5  & $-4$   & $-4$   & $(-4, 4)$     & $4$   & $32$ \\
+3 & 7  & $8$    & $-8$   & $(8, 8)$      & $8$   & $128$ \\
+4 & 9  & $16$   & $16$   & $(16, -16)$   & $16$  & $512$ \\
+5 & 11 & $-32$  & $32$   & $(-32, -32)$  & $32$  & $2\,048$ \\
+6 & 13 & $-64$  & $-64$  & $(-64, 64)$   & $64$  & $8\,192$ \\
+7 & 15 & $128$  & $-128$ & $(128, 128)$  & $128$ & $32\,768$ \\
+\hline
+\end{tabular}
+\end{center}
+
+Nótese que en cada paso la matriz de transición lineal $\binom{c_{j+1}}{d_{j+1}} = \begin{pmatrix} 0 & -2 \\ 2 & 0 \end{pmatrix} \binom{c_j}{d_j}$ tiene determinante $4$ (multiplicando la norma por $4 = 2^2$) y satisface $M^4 = 16 I_2$, lo cual explica matricialmente la periodicidad de signos de periodo $4$ demostrada en el Motor~2.
+
+\section{Paso 5: Correspondencia formal en Lean 4.36.0 + Mathlib y alcance honesto}
+
+El paquete autocontenido se estructura en dos módulos compilados en serie (\path{LEAN_NUM_THREADS=1}, \texttt{-j 1}, \path{LEAN_ACTIVOS: 0}) bajo \path{leanprover/lean4:v4.36.0}:
+\begin{itemize}
+\item \path{Teorema1610Giro.lean}: extracto puro del Teorema~\#1610 (\path{MILO.Mixto8175.giro}) sobre \path{QuadraticAlgebra}, compilado con \texttt{EXIT\_CODE\_1 = 0} y únicamente los axiomas \texttt{[propext, Quot.sound]}.
+\item \path{Teorema1610GiroVerificado.lean}: importa el extracto puro y certifica los cuatro motores estructurales y el Teorema Maestro (\path{teorema_1610_maestro_giro}), compilado con \texttt{EXIT\_CODE\_2 = 0}, cero advertencias, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y sin invocar \texttt{Classical.choice} en ninguna de las seis declaraciones.
+\end{itemize}
+
+Esta ausencia total de \texttt{Classical.choice} refleja la naturaleza completamente constructiva del argumento: la inducción sobre $j \in \mathbb{N}$ construye explícitamente el testigo $(c_j, d_j)$ mediante la recurrencia $(1, 1) \mapsto (-2d, 2c)$, la elección de orientación en el puente \path{diagonal} decide constructivamente entre $(1+i)z$ y $(1-i)z$ usando \texttt{omega} sobre el lema triangular entero, y las identidades de \path{QuadraticAlgebra} se cierran mediante \texttt{QuadraticAlgebra.ext}, \texttt{simp only} y \texttt{ring}.
+
+\begin{center}
+\tablacaption{Tabla 3: Declaraciones certificadas con \texttt{\#print axioms} en Lean~4.36.0 + Mathlib.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{6.2cm} p{5.2cm} p{3.7cm}}
+\hline
+Declaración & Rol en la demostración & Axiomas reportados \\
+\hline
+\path{giro} & Teorema \#1610 (Paso~1) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor1_puente_diagonal_1610} & Paso~2 (puente \path{diagonal}) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor2_periodicidad_signos_mod4_1610} & Paso~3 (fórmulas mod $4$) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor3_contraste_exponentes_pares_1610} & Paso~3 (contraste par) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor4_unicidad_norma_y_testigos_1610} & Paso~4 (unicidad y norma) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{teorema_1610_maestro_giro} & Conjunción maestra & \texttt{propext}, \texttt{Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Cierre de alcance.}
+Queda formalmente certificada la aritmética completa del giro gaussiano por $1 \pm i$ en potencias impares y su puente diagonal en la Sección~8.175. El cierre global de $N_3$ y la resolución de $9/9$ con $\omega(E) \ge 4$ permanecen abiertos en el proyecto MILO.
+
+\end{document}

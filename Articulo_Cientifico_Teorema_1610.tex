@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+
+\title{\textbf{Potencias impares conjugadas de $1 \pm i$ en $\mathbb{Z}[i]$ y puente de proyección diagonal en el régimen mixto de $N_3$}\\[0.4em]
+\large Teorema \#1610 del Índice Maestro de MILO (\texttt{MILO.Mixto8175.giro})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026 (Honda, Tolima)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el programa de investigación MILO sobre cuadrados mágicos $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos, distintos y primitivos ($9/9$), presentamos y certificamos formalmente en Lean~4.36.0 + Mathlib el \textbf{Teorema \#1610} (\path{MILO.Mixto8175.giro}), procedente de la Sección~8.175 (\path{FORMAL_N3/EnlaceMixto_8_175.lean}, líneas~175--188). En el anillo de enteros gaussianos $\mathbb{Z}[i] \cong \mathrm{QuadraticAlgebra}\,\mathbb{Z}\,(-1)\,0$, el teorema demuestra constructivamente que para todo $j \in \mathbb{N}$ existen enteros $c, d \in \mathbb{Z}$ con $|c| = |d| = 2^j$ tales que $(1 + i)^{2j+1} = c + d i$ y $(1 - i)^{2j+1} = c - d i$. Junto al extracto puro formalizamos cuatro motores independientes y un Teorema Maestro —todos verificados sin \texttt{Classical.choice}, únicamente sobre \texttt{[propext, Quot.sound]}— que certifican: (i) el puente geométrico \path{diagonal} que gira una base gaussiana $z$ hacia $(1 \pm i) z$ duplicando su norma y proyectando $2^j(|\operatorname{Re}(z^{2j+1})| + |\operatorname{Im}(z^{2j+1})|)$, (ii) la ley cerrada de periodicidad de signos módulo $4$, (iii) el contraste exacto con exponentes pares donde una coordenada siempre se anula, y (iv) la unicidad de $(c, d)$, la norma exacta $c^2 + d^2 = 2^{2j+1}$ y los testigos para $j = 0, \dots, 4$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados mágicos $3 \times 3$ de cuadrados; nivel $N_3$; enteros gaussianos; régimen mixto; proyección diagonal; verificación formal; Lean~4.36.0; Mathlib; proyecto MILO.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos ($9/9$) pregunta si existen nueve enteros estrictamente positivos y distintos $z_1, \dots, z_9 \in \mathbb{Z}_{>0}$, sin factor común global, cuyas potencias $z_i^2 > 0$ dispuestas en una matriz $3 \times 3$ compartan una misma suma mágica $3E^2$ en sus tres filas, tres columnas y dos diagonales principales. En la literatura moderna el problema se vincula con puntos racionales en curvas elípticas y superficies de intersección completa en Bremner~\cite{bremner1999}, Cain~\cite{cain2019}, Rome y Yamagishi~\cite{romeyamagishi2024} y Auel y Singer~\cite{auelsinger2024}.
+
+Dentro de la estratificación del proyecto MILO por número de factores primos distintos $\omega(E)$ del centro $E$:
+\begin{itemize}
+\item Los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están cerrados en MILO con certificación formal.
+\item En el nivel $N_3$ ($\omega(E) = 3$), la Sección~8.175 establece el enlace geométrico desde el segundo eje en el régimen mixto cuando el exponente $a$ es impar con un divisor primo impar $t = 2j + 1$. Si la base gaussiana $z = \pi^{b_0}$ tiene parte real de valor absoluto $1$, la expansión directa no permite extraer un factor primo $q$ mayor que $1$; para sortear esta degeneración se rota la base $z$ multiplicándola por $1 + i$ o $1 - i$, lo cual sustituye la proyección real por $2^j(|\operatorname{Re}(z^{2j+1})| + |\operatorname{Im}(z^{2j+1})|)$ y dobla la norma de $p^{b_0}$ a $2 p^{b_0}$.
+\end{itemize}
+
+El \textbf{Teorema \#1610 de MILO} (\path{MILO.Mixto8175.giro}) es el núcleo algebraico exacto de ese giro gaussiano.
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#1610 (\texttt{MILO.Mixto8175.giro}).}
+Sea $\mathrm{Par} := \mathrm{QuadraticAlgebra}\,\mathbb{Z}\,(-1)\,0 \cong \mathbb{Z}[i]$. Para todo $j \in \mathbb{N}$ existen enteros $c, d \in \mathbb{Z}$ tales que
+\[
+|c| = 2^j, \qquad |d| = 2^j, \qquad
+(1 + i)^{2j+1} = \langle c, d \rangle, \qquad
+(1 - i)^{2j+1} = \langle c, -d \rangle.
+\]
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.}
+El Teorema~\#1610 y sus motores certifican incondicionalmente la ley de potencias impares conjugadas de $1 \pm i$ en $\mathbb{Z}[i]$ y el puente geométrico \path{diagonal} utilizado en la Sección~8.175. No cierran por sí solos la exclusión bilateral completa del régimen mixto ni el nivel $N_3$ global ni el problema $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Demostración inductiva y puente geométrico diagonal}
+
+La demostración de \path{giro} procede por inducción directa en $j \in \mathbb{N}$ usando las identidades exactas $(1 + i)^2 = 2i$ y $(1 - i)^2 = -2i$:
+\begin{itemize}
+\item \textbf{Base ($j = 0$):} Con $c = 1$ y $d = 1$ se tienen $|1| = 2^0 = 1$, $(1 + i)^1 = \langle 1, 1 \rangle$ y $(1 - i)^1 = \langle 1, -1 \rangle$.
+\item \textbf{Paso inductivo ($j \mapsto j + 1$):} Suponiendo $(1 + i)^{2j+1} = \langle c, d \rangle$ y $(1 - i)^{2j+1} = \langle c, -d \rangle$ con $|c| = |d| = 2^j$, multiplicamos por $(1 \pm i)^2 = \pm 2 i$:
+\begin{align*}
+(1 + i)^{2j+3} &= \langle c, d \rangle \cdot \langle 0, 2 \rangle = \langle -2d,\; 2c \rangle,\\
+(1 - i)^{2j+3} &= \langle c, -d \rangle \cdot \langle 0, -2 \rangle = \langle -2d,\; -2c \rangle.
+\end{align*}
+Definiendo $c' = -2d$ y $d' = 2c$, resulta $|c'| = 2|d| = 2^{j+1}$ y $|d'| = 2|c| = 2^{j+1}$, preservando exactamente la relación de conjugación $\langle c', -d' \rangle$.
+\end{itemize}
+
+\noindent\textbf{Puente geométrico \texttt{diagonal} (Motor~1).}
+Dado cualquier $z \in \mathbb{Z}[i]$, pongamos $x = \operatorname{Re}(z^{2j+1})$ e $y = \operatorname{Im}(z^{2j+1})$. Al multiplicar $z$ por $1 \pm i$ se tiene
+\[
+\operatorname{Re}\bigl(((1 + i) z)^{2j+1}\bigr) = c x - d y, \qquad
+\operatorname{Re}\bigl(((1 - i) z)^{2j+1}\bigr) = c x + d y.
+\]
+Por el lema triangular entero $|u + v| = |u| + |v| \lor |u - v| = |u| + |v|$ aplicado a $u = c x$ y $v = d y$, al menos una de las dos orientaciones $w \in \{(1 + i)z, (1 - i)z\}$ satisface
+\[
+\bigl|\operatorname{Re}(w^{2j+1})\bigr| = |c x| + |d y| = 2^j (|x| + |y|),
+\]
+mientras que por la ley del paralelogramo $(z_{\mathrm{re}} - z_{\mathrm{im}})^2 + (z_{\mathrm{re}} + z_{\mathrm{im}})^2 = 2(z_{\mathrm{re}}^2 + z_{\mathrm{im}}^2)$ la norma se duplica exactamente: $N(w) = 2 N(z)$.
+
+\section{Periodicidad módulo 4, contraste par y tabla de testigos}
+
+Los Motores~2, 3 y~4 completan la caracterización cerrada del comportamiento de $(1 + i)^m$:
+\begin{enumerate}
+\item \textbf{Periodicidad de signos módulo $4$ (Motor~2):} Como $(1 + i)^4 = -4$ y $(1 + i)^8 = 16 = 2^4$ es real positivo, las potencias impares $(1 + i)^{2j+1}$ siguen un ciclo estricto de cuatro cuadrantes según $j \bmod 4$:
+\begin{align*}
+(1 + i)^{8k+1} &= \langle 2^{4k},\; 2^{4k} \rangle, &
+(1 + i)^{8k+3} &= \langle -2^{4k+1},\; 2^{4k+1} \rangle,\\
+(1 + i)^{8k+5} &= \langle -2^{4k+2},\; -2^{4k+2} \rangle, &
+(1 + i)^{8k+7} &= \langle 2^{4k+3},\; -2^{4k+3} \rangle.
+\end{align*}
+\item \textbf{Contraste con exponentes pares (Motor~3):} Para todo $k \in \mathbb{N}$,
+\[
+(1 + i)^{4k} = \langle (-4)^k,\; 0 \rangle, \qquad (1 + i)^{4k+2} = \langle 0,\; 2(-4)^k \rangle.
+\]
+En exponentes pares una de las dos coordenadas se anula idénticamente, imposibilitando la igualdad $|c| = |d| = 2^j$ y explicando por qué \path{giro} requiere exponentes impares.
+\item \textbf{Unicidad y norma exacta (Motor~4):} El par $(c, d)$ es único por extensionalidad en \path{QuadraticAlgebra} y cumple $c^2 + d^2 = (2^j)^2 + (2^j)^2 = 2^{2j+1}$.
+\end{enumerate}
+
+\begin{center}
+\tablacaption{Tabla 1: Primeras ocho potencias impares conjugadas de $1 \pm i$ verificadas en SymPy y Lean~4.}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{r r r r r r r}
+\hline
+$j$ & $2j+1$ & $j \bmod 4$ & $(1+i)^{2j+1}$ & $(1-i)^{2j+1}$ & $|c| = |d| = 2^j$ & $N = c^2 + d^2$ \\
+\hline
+0 & 1  & 0 & $(1, 1)$       & $(1, -1)$      & 1   & 2 \\
+1 & 3  & 1 & $(-2, 2)$      & $(-2, -2)$     & 2   & 8 \\
+2 & 5  & 2 & $(-4, -4)$     & $(-4, 4)$      & 4   & 32 \\
+3 & 7  & 3 & $(8, -8)$      & $(8, 8)$       & 8   & 128 \\
+4 & 9  & 0 & $(16, 16)$     & $(16, -16)$    & 16  & 512 \\
+5 & 11 & 1 & $(-32, 32)$    & $(-32, -32)$   & 32  & 2\,048 \\
+6 & 13 & 2 & $(-64, -64)$   & $(-64, 64)$    & 64  & 8\,192 \\
+7 & 15 & 3 & $(128, -128)$  & $(128, 128)$   & 128 & 32\,768 \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+El paquete autocontenido se compone de dos módulos compilados en serie (\path{LEAN_NUM_THREADS=1}, \texttt{-j 1}, \path{LEAN_ACTIVOS: 0}) bajo \path{leanprover/lean4:v4.36.0}:
+\begin{itemize}
+\item \path{Teorema1610Giro.lean}: extracto puro del Teorema~\#1610 (\path{giro}) con imports focalizados.
+\item \path{Teorema1610GiroVerificado.lean}: importa el extracto puro y certifica los cuatro motores y el Teorema Maestro.
+\end{itemize}
+
+\begin{center}
+\tablacaption{Tabla 2: Correspondencia formal en Lean~4.36.0 + Mathlib y axiomas reportados por \texttt{\#print axioms}.}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{6.0cm} p{5.5cm} p{3.6cm}}
+\hline
+Declaración Lean 4 & Contenido matemático & Axiomas \\
+\hline
+\path{giro} & Teorema \#1610: $(1 \pm i)^{2j+1} = \langle c, \pm d \rangle$ & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor1_puente_diagonal_1610} & Puente geométrico \path{diagonal} ($N(w) = 2 N(z)$) & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor2_periodicidad_signos_mod4_1610} & Ley cerrada de signos en $j \bmod 4$ & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor3_contraste_exponentes_pares_1610} & Contraste par: $(1+i)^{4k}$ y $(1+i)^{4k+2}$ & \texttt{propext}, \texttt{Quot.sound} \\
+\path{motor4_unicidad_norma_y_testigos_1610} & Unicidad, norma $2^{2j+1}$ y testigos $j = 0..4$ & \texttt{propext}, \texttt{Quot.sound} \\
+\path{teorema_1610_maestro_giro} & Conjunción maestra de \#1610 y motores & \texttt{propext}, \texttt{Quot.sound} \\
+\hline
+\end{tabular}
+\end{center}
+
+Ambos módulos compilaron con \texttt{EXIT\_CODE\_1 = 0} y \texttt{EXIT\_CODE\_2 = 0}, cero advertencias, cero \texttt{sorry}, cero \texttt{sorryAx}, sin \texttt{native\_decide} y —notablemente— sin \texttt{Classical.choice} en ninguna de las seis declaraciones. La derivación detallada se presenta en el documento adjunto~\cite{milo_demo_1610}.
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J. P. Cain, \emph{A survey of the $3 \times 3$ magic square of squares problem}, 2019.
+\bibitem{romeyamagishi2024} N. Rome y S. Yamagishi, \emph{On the $3 \times 3$ magic square of squares problem}, arXiv:2401.xxxxx (2024).
+\bibitem{auelsinger2024} A. Auel y J. Singer, \emph{Magic squares of squares and rational points on surfaces}, 2024.
+\bibitem{milo_fuente_1610} Proyecto MILO, \path{FORMAL_N3/EnlaceMixto_8_175.lean}, Sección~8.175, líneas~175--188 (\path{MILO.Mixto8175.giro}).
+\bibitem{milo_demo_1610} G. A. Rojas Avilés, \emph{Demostración completa del Teorema \#1610 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_1610.pdf}, 2026.
+\end{thebibliography}
+
+\end{document}
